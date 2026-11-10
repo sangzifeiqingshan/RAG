@@ -1,0 +1,15 @@
+﻿============================================
+  StarLan RAG - Access URL
+============================================
+
+  [Local]           http://localhost:5173
+  [For colleagues]  http://192.168.34.79:5173
+
+  Backend:  NOT READY (查看 logs\uvicorn.log)
+  Frontend: READY
+
+  >>> Share the [For colleagues] URL with people on the same LAN <<<
+
+  Note: LAN IP may change after reboot.
+  Re-run start.bat to refresh this file.
+============================================

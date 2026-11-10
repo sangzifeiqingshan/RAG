@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# 虚拟环境
+.venv/
+
+# 环境变量与密钥
+.env
+.env.local
+
+# IDE
+.idea/
+.vscode/
+
+# 日志与临时文件
+logs/
+*.log
+
+# 数据与模型（体积大，按需放开）
+data/
+models/
+
+# 评测集是重要人工产出，纳入版本控制
+!data/eval/
+!data/eval/golden_*.jsonl
+
+# 前端
+node_modules/
+dist/
+
+# 验收截图与浏览器自动化临时产物
+shots/
+.playwright-cli/
+playwright-cli.json

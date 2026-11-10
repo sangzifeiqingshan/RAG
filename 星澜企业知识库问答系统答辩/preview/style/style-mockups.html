@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>风格样稿</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:#222;}
+  .scr{width:1280px;height:800px;display:flex;overflow:hidden;position:relative;
+       font-family:"Microsoft YaHei","PingFang SC",sans-serif;}
+  .mono{font-family:"JetBrains Mono",Consolas,monospace;}
+  .serif{font-family:"Songti SC","SimSun",Georgia,serif;}
+
+  /* ================= 1. 工程档案 ================= */
+  .t1{background:#0d1117;color:#e6edf3;}
+  .t1 .side{width:212px;background:#0a0e14;border-right:1px solid #1b2230;padding:22px 0;display:flex;flex-direction:column;}
+  .t1 .logo{padding:0 20px 22px;display:flex;align-items:baseline;gap:8px;}
+  .t1 .logo b{font:600 15px/1 "JetBrains Mono",monospace;color:#c8f751;letter-spacing:.06em;}
+  .t1 .logo i{font:400 10px/1 "JetBrains Mono",monospace;color:#4d5a6b;font-style:normal;}
+  .t1 .nav{padding:0 10px;}
+  .t1 .nav a{display:flex;align-items:center;gap:10px;height:34px;padding:0 10px;color:#8b98a8;
+             font:400 12.5px/1 "JetBrains Mono",monospace;text-decoration:none;border-left:2px solid transparent;}
+  .t1 .nav a i{width:12px;height:12px;border:1px solid #39434f;display:block;}
+  .t1 .nav a.on{color:#c8f751;border-left-color:#c8f751;background:#11161e;}
+  .t1 .nav a.on i{border-color:#c8f751;}
+  .t1 .sess{width:258px;background:#11161e;border-right:1px solid #1b2230;display:flex;flex-direction:column;}
+  .t1 .sess-h{height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;
+              border-bottom:1px solid #1b2230;font:400 11px/1 "JetBrains Mono",monospace;color:#4d5a6b;letter-spacing:.1em;}
+  .t1 .sess-h span{color:#c8f751;font-size:15px;}
+  .t1 .item{padding:13px 16px;border-bottom:1px solid #151b25;border-left:2px solid transparent;}
+  .t1 .item.on{background:#0d1117;border-left-color:#c8f751;}
+  .t1 .item .t{font-size:13px;color:#c6d0dc;margin-bottom:6px;}
+  .t1 .item .m{font:400 10.5px/1 "JetBrains Mono",monospace;color:#4d5a6b;}
+  .t1 .main{flex:1;display:flex;flex-direction:column;background:#0d1117;}
+  .t1 .bar{height:52px;border-bottom:1px solid #1b2230;display:flex;align-items:center;justify-content:space-between;padding:0 20px;}
+  .t1 .path{font:400 11.5px/1 "JetBrains Mono",monospace;color:#5d6b7d;}
+  .t1 .path b{color:#e6edf3;font-weight:500;}
+  .t1 .chips{display:flex;gap:6px;}
+  .t1 .chip{font:400 10.5px/1 "JetBrains Mono",monospace;color:#8b98a8;border:1px solid #263040;padding:5px 9px;}
+  .t1 .chip b{color:#c8f751;font-weight:500;}
+  .t1 .body{flex:1;padding:26px 34px;overflow:hidden;}
+  .t1 .ask{margin-left:auto;max-width:520px;border:1px solid #263040;border-left:2px solid #c8f751;
+           padding:12px 16px;font-size:13.5px;line-height:1.7;color:#dbe3ec;margin-bottom:22px;background:#11161e;}
+  .t1 .ans{margin-bottom:24px;}
+  .t1 .ans .h{display:flex;gap:10px;align-items:center;margin-bottom:10px;
+              font:400 10.5px/1 "JetBrains Mono",monospace;color:#4d5a6b;letter-spacing:.08em;}
+  .t1 .ans .h b{color:#7aa2ff;font-weight:500;}
+  .t1 .ans p{font-size:13.5px;line-height:1.95;color:#c6d0dc;margin-bottom:8px;}
+  .t1 .ans p em{font-style:normal;color:#e6edf3;}
+  .t1 sup{font:400 9.5px/1 "JetBrains Mono",monospace;color:#0d1117;background:#c8f751;padding:1px 4px;margin-left:2px;vertical-align:super;}
+  .t1 .foot{display:flex;gap:14px;margin-top:12px;padding-top:10px;border-top:1px solid #1b2230;
+            font:400 10.5px/1 "JetBrains Mono",monospace;color:#4d5a6b;}
+  .t1 .foot b{color:#8b98a8;font-weight:400;}
+  .t1 .inputbar{border-top:1px solid #1b2230;padding:14px 20px;display:flex;gap:12px;align-items:center;}
+  .t1 .input{flex:1;height:44px;border:1px solid #263040;background:#11161e;display:flex;align-items:center;
+             padding:0 14px;font:400 12.5px/1 "JetBrains Mono",monospace;color:#4d5a6b;}
+  .t1 .send{width:88px;height:44px;background:#c8f751;color:#0d1117;display:flex;align-items:center;justify-content:center;
+            font:600 12px/1 "JetBrains Mono",monospace;letter-spacing:.08em;}
+
+  /* ================= 2. 纸本档案 ================= */
+  .t2{background:#efeade;color:#191713;}
+  .t2 .side{width:206px;background:#f6f2e8;border-right:1px solid #dcd5c6;padding:26px 0;}
+  .t2 .logo{padding:0 24px 26px;}
+  .t2 .logo b{font-family:"Songti SC","SimSun",serif;font-size:17px;letter-spacing:.24em;display:block;}
+  .t2 .logo i{font-size:9.5px;letter-spacing:.3em;color:#8a8274;font-style:normal;display:block;margin-top:6px;}
+  .t2 .nav{padding:0 16px;}
+  .t2 .nav a{display:flex;gap:12px;align-items:baseline;padding:9px 8px;color:#5b5449;text-decoration:none;font-size:13px;}
+  .t2 .nav a i{font-family:"Songti SC",serif;font-style:normal;font-size:10px;color:#a89f8e;letter-spacing:.06em;}
+  .t2 .nav a.on{color:#191713;font-weight:600;}
+  .t2 .nav a.on i{color:#8a3b1e;}
+  .t2 .sess{width:248px;background:#fbf9f4;border-right:1px solid #dcd5c6;}
+  .t2 .sess-h{padding:24px 22px 12px;font-size:10px;letter-spacing:.3em;color:#9c9384;border-bottom:1px solid #e5dfd2;}
+  .t2 .item{padding:14px 22px;border-bottom:1px solid #eee8dc;}
+  .t2 .item.on{background:#f6f2e8;box-shadow:inset 3px 0 0 #8a3b1e;}
+  .t2 .item .t{font-size:13px;line-height:1.5;color:#2b2721;}
+  .t2 .item .m{font-size:10.5px;color:#a89f8e;margin-top:5px;letter-spacing:.08em;}
+  .t2 .main{flex:1;background:#fbf9f4;display:flex;flex-direction:column;position:relative;}
+  .t2 .bar{height:54px;border-bottom:1px solid #dcd5c6;display:flex;align-items:center;justify-content:space-between;padding:0 26px;}
+  .t2 .path{font-size:11px;letter-spacing:.18em;color:#9c9384;}
+  .t2 .path b{color:#2b2721;letter-spacing:.06em;}
+  .t2 .chips{display:flex;gap:16px;font-size:10.5px;letter-spacing:.14em;color:#9c9384;}
+  .t2 .chips b{color:#8a3b1e;font-weight:600;}
+  .t2 .body{flex:1;padding:28px 34px 0 64px;display:flex;gap:30px;}
+  .t2 .col{width:566px;flex:none;}
+  .t2 .marg{flex:1;border-left:1px solid #e5dfd2;padding:4px 0 0 20px;}
+  .t2 .marg .lbl{font-size:9px;letter-spacing:.32em;color:#a89f8e;margin-bottom:14px;}
+  .t2 .src{margin-bottom:15px;}
+  .t2 .src .n{font-family:"Songti SC",serif;font-size:9.5px;color:#8a3b1e;letter-spacing:.1em;}
+  .t2 .src .f{font-size:11.5px;color:#2b2721;line-height:1.6;margin-top:4px;font-weight:600;}
+  .t2 .src .q{font-size:10.5px;color:#8a8274;line-height:1.75;margin-top:3px;}
+  .t2 .ask{margin-left:auto;max-width:470px;text-align:right;font-family:"Songti SC","SimSun",serif;
+           font-size:15px;line-height:1.85;color:#3a352c;margin-bottom:26px;padding-right:2px;}
+  .t2 .ask::after{content:"";display:block;width:44px;height:1px;background:#8a3b1e;margin:10px 0 0 auto;}
+  .t2 .ans{position:relative;margin-bottom:26px;}
+  .t2 .ans .h{font-size:10px;letter-spacing:.3em;color:#8a3b1e;margin-bottom:12px;}
+  .t2 .ans p{font-family:"Songti SC","SimSun",serif;font-size:15px;line-height:2.05;color:#2b2721;margin-bottom:10px;}
+  .t2 .ans p em{font-style:normal;border-bottom:1px solid #c9a88f;}
+  .t2 sup{font-family:"Songti SC",serif;font-size:10px;color:#8a3b1e;vertical-align:super;margin-left:1px;}
+  .t2 .note{position:absolute;right:-4px;top:38px;width:0;}
+  .t2 .foot{display:flex;gap:22px;font-size:10.5px;letter-spacing:.16em;color:#a89f8e;padding-top:12px;border-top:1px solid #e5dfd2;}
+  .t2 .foot b{color:#5b5449;font-weight:400;}
+  .t2 .inputbar{padding:18px 54px 26px 74px;}
+  .t2 .input{height:44px;border-bottom:1px solid #191713;display:flex;align-items:center;
+             font-family:"Songti SC",serif;font-size:14px;color:#a89f8e;justify-content:space-between;}
+  .t2 .send{font-size:11px;letter-spacing:.3em;color:#8a3b1e;}
+
+  /* ================= 3. 深空仪表 ================= */
+  .t3{background:#070d18;color:#e8f0ff;}
+  .t3::before{content:"";position:absolute;inset:0;
+    background:radial-gradient(900px 420px at 18% -10%,rgba(91,140,255,.16),transparent 70%),
+               radial-gradient(700px 380px at 92% 108%,rgba(55,214,192,.12),transparent 70%);}
+  .t3 .side{width:206px;padding:24px 0;position:relative;border-right:1px solid rgba(120,170,255,.12);}
+  .t3 .logo{padding:0 22px 26px;display:flex;align-items:center;gap:10px;}
+  .t3 .logo b{font-size:15px;letter-spacing:.04em;}
+  .t3 .dot{width:9px;height:9px;border-radius:50%;background:#37d6c0;box-shadow:0 0 12px #37d6c0;}
+  .t3 .nav{padding:0 12px;}
+  .t3 .nav a{display:flex;align-items:center;gap:11px;height:38px;padding:0 12px;border-radius:10px;
+             color:#7f8fa8;font-size:13px;text-decoration:none;margin-bottom:2px;}
+  .t3 .nav a i{width:14px;height:14px;border-radius:4px;border:1px solid #33405a;}
+  .t3 .nav a.on{background:rgba(91,140,255,.14);color:#dbe7ff;box-shadow:inset 0 0 0 1px rgba(91,140,255,.28);}
+  .t3 .nav a.on i{border-color:#37d6c0;background:rgba(55,214,192,.2);}
+  .t3 .sess{width:250px;border-right:1px solid rgba(120,170,255,.12);padding:20px 14px;position:relative;}
+  .t3 .sess-h{display:flex;justify-content:space-between;align-items:center;font-size:10.5px;letter-spacing:.22em;
+              color:#55657d;padding:0 8px 14px;}
+  .t3 .item{padding:12px 12px;border-radius:10px;margin-bottom:4px;}
+  .t3 .item.on{background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(120,170,255,.16);}
+  .t3 .item .t{font-size:13px;color:#c3d0e4;margin-bottom:6px;}
+  .t3 .item .m{font-size:10.5px;color:#55657d;}
+  .t3 .main{flex:1;display:flex;flex-direction:column;position:relative;}
+  .t3 .bar{height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;
+           border-bottom:1px solid rgba(120,170,255,.12);}
+  .t3 .path{font-size:12px;color:#7f8fa8;}
+  .t3 .path b{color:#e8f0ff;}
+  .t3 .chips{display:flex;gap:8px;}
+  .t3 .chip{font-size:11px;color:#9fb0c8;border:1px solid rgba(120,170,255,.2);background:rgba(255,255,255,.03);
+            padding:6px 12px;border-radius:999px;}
+  .t3 .chip b{color:#37d6c0;font-weight:500;}
+  .t3 .body{flex:1;padding:26px 30px;}
+  .t3 .ask{margin-left:auto;max-width:500px;background:linear-gradient(135deg,rgba(91,140,255,.22),rgba(55,214,192,.12));
+           border:1px solid rgba(120,170,255,.24);border-radius:14px;padding:13px 17px;font-size:13.5px;line-height:1.75;
+           color:#e8f0ff;margin-bottom:20px;}
+  .t3 .ans{background:rgba(255,255,255,.04);border:1px solid rgba(120,170,255,.14);border-radius:14px;
+           padding:16px 20px;margin-bottom:18px;}
+  .t3 .ans .h{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+  .t3 .ans .h span{font-size:10.5px;letter-spacing:.18em;color:#37d6c0;}
+  .t3 .ans .h em{font-style:normal;font-size:10.5px;color:#55657d;}
+  .t3 .ans p{font-size:13.5px;line-height:1.9;color:#c3d0e4;margin-bottom:7px;}
+  .t3 sup{font-size:9.5px;color:#070d18;background:#37d6c0;border-radius:3px;padding:1px 4px;margin-left:2px;vertical-align:super;}
+  .t3 .foot{display:flex;gap:18px;margin-top:12px;padding-top:10px;border-top:1px solid rgba(120,170,255,.1);font-size:10.5px;color:#55657d;}
+  .t3 .foot b{color:#9fb0c8;font-weight:400;}
+  .t3 .inputbar{padding:14px 24px 20px;display:flex;gap:12px;align-items:center;}
+  .t3 .input{flex:1;height:46px;border-radius:999px;background:rgba(255,255,255,.05);
+             border:1px solid rgba(120,170,255,.2);display:flex;align-items:center;padding:0 18px;font-size:13px;color:#55657d;}
+  .t3 .send{width:96px;height:46px;border-radius:999px;display:flex;align-items:center;justify-content:center;
+            background:linear-gradient(135deg,#37d6c0,#5b8cff);color:#04121a;font-weight:600;font-size:13px;}
+</style>
+</head>
+<body>
+
+<!-- ============ 1 ============ -->
+<section class="scr t1">
+  <aside class="side">
+    <div class="logo"><b>KBAI</b><i>v2.4 / rag</i></div>
+    <nav class="nav">
+      <a class="on"><i></i>对话</a>
+      <a><i></i>知识库</a>
+      <a><i></i>解析入库</a>
+      <a><i></i>我的点赞</a>
+      <a><i></i>运行指标</a>
+      <a><i></i>用户管理</a>
+    </nav>
+  </aside>
+  <div class="sess">
+    <div class="sess-h">SESSIONS <span>+</span></div>
+    <div class="item on"><div class="t">退款审核需要几个工作日？</div><div class="m">08 msg · 2h</div></div>
+    <div class="item"><div class="t">请假需要注意事项</div><div class="m">14 msg · 1d</div></div>
+    <div class="item"><div class="t">年假怎么算</div><div class="m">06 msg · 2d</div></div>
+    <div class="item"><div class="t">保修期限与范围</div><div class="m">11 msg · 3d</div></div>
+  </div>
+  <div class="main">
+    <div class="bar">
+      <div class="path">kb://<b>星澜科技</b>/制度库 <span style="color:#2b3543">/</span> 退款</div>
+      <div class="chips"><div class="chip">严格 <b>·</b></div><div class="chip">qwen-max</div><div class="chip">top-k <b>5</b></div></div>
+    </div>
+    <div class="body">
+      <div class="ask">提交退款申请前需要注意什么事项？</div>
+      <div class="ans">
+        <div class="h"><b>[AI]</b> 14:22:08 · 4.3s</div>
+        <p>提交退款申请前，建议按以下顺序核对：</p>
+        <p><em>① 核实订单状态</em>为已签收，并确认客户身份与下单人一致；非本人申请的，须取得下单人书面授权<sup>4</sup>。</p>
+        <p><em>② 判断退货性质</em>：无理由退货需商品外包装照片；质量问题需故障视频与检测报告<sup>4</sup>。</p>
+        <div class="foot"><span>引用覆盖 <b>100%</b></span><span>refs <b>3</b></span><span>prefill <b>1420ms</b></span><span>out <b>2880ms</b></span></div>
+      </div>
+      <div class="ask">如果退款申请被拒绝，可以再次申请吗？</div>
+      <div class="ans">
+        <div class="h"><b>[SYS]</b> 14:23:11 · 0.4s</div>
+        <p style="color:#8b98a8">当前知识库中没有找到足以回答该问题的内容，请补充相关文档或调整提问方式。</p>
+        <div class="foot"><span>REFUSE <b>·</b> max_score 0.41 &lt; 0.62</span><span>未进入生成</span></div>
+      </div>
+      <div class="ask">退款审核需要几个工作日？</div>
+      <div class="ans">
+        <div class="h"><b>[FAQ]</b> 14:24:02 · 97ms</div>
+        <p>退款审核一般在 <em>3 个工作日</em>内完成；遇节假日顺延，到账时间以支付渠道为准<sup>1</sup>。</p>
+        <div class="foot"><span>命中问答对 <b>#018</b></span><span>人工审核</span></div>
+      </div>
+    </div>
+    <div class="inputbar">
+      <div class="input">输入问题，Enter 发送 · Shift+Enter 换行</div>
+      <div class="send">SEND</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 2 ============ -->
+<section class="scr t2">
+  <aside class="side">
+    <div class="logo"><b>星澜</b><i>KNOWLEDGE ARCHIVE</i></div>
+    <nav class="nav">
+      <a class="on"><i>01</i>对话</a>
+      <a><i>02</i>知识库</a>
+      <a><i>03</i>解析入库</a>
+      <a><i>04</i>我的点赞</a>
+      <a><i>05</i>运行指标</a>
+      <a><i>06</i>用户管理</a>
+    </nav>
+  </aside>
+  <div class="sess">
+    <div class="sess-h">对 话 记 录</div>
+    <div class="item on"><div class="t">退款审核需要几个工作日？</div><div class="m">八则 · 两小时前</div></div>
+    <div class="item"><div class="t">请假需要注意事项</div><div class="m">十四则 · 昨日</div></div>
+    <div class="item"><div class="t">年假怎么算</div><div class="m">六则 · 两日前</div></div>
+    <div class="item"><div class="t">保修期限与范围</div><div class="m">十一则 · 三日前</div></div>
+  </div>
+  <div class="main">
+    <div class="bar">
+      <div class="path">星澜科技 · 制度库 · <b>退款</b></div>
+      <div class="chips"><span>严格模式</span><span>qwen-max</span><span>召回 <b>5</b></span></div>
+    </div>
+    <div class="body">
+      <div class="col">
+        <div class="ask">提交退款申请前需要注意什么事项？</div>
+        <div class="ans">
+          <div class="h">回 答</div>
+          <p>提交退款申请前，建议按以下顺序核对：</p>
+          <p>一、<em>核实订单状态</em>为已签收，并确认客户身份与下单人一致；非本人申请的，<span style="white-space:nowrap">须取得下单人书面授权<sup>4</sup></span>。</p>
+          <p>二、<em>判断退货性质</em>：无理由退货需商品外包装照片；质量问题需<span style="white-space:nowrap">故障视频与检测报告<sup>4</sup></span>。</p>
+          <div class="foot"><span>引用覆盖 <b>100%</b></span><span>来源 <b>3 处</b></span><span>耗时 <b>4.3 秒</b></span></div>
+        </div>
+        <div class="ask" style="margin-bottom:18px">如果退款申请被拒绝，可以再次申请吗？</div>
+        <div class="ans">
+          <div class="h" style="color:#9c9384">拒 答</div>
+          <p style="color:#6b6459">现有资料中未收录退款被拒后的再申请规则，无法给出可靠答复。建议查阅《售后争议处理办法》或转人工。</p>
+          <div class="foot"><span>最高相关度 <b>0.41</b></span><span>阈值 <b>0.62</b></span></div>
+        </div>
+      </div>
+      <div class="marg">
+        <div class="lbl">引 用 来 源</div>
+        <div class="src"><div class="n">［4］</div><div class="f">客服退款处理 SOP</div><div class="q">第 3 节 · 提交材料清单<br>「须核验签收状态与申请人身份一致性」</div></div>
+        <div class="src"><div class="n">［1］</div><div class="f">财务报销与退款制度</div><div class="q">第 2 章 · 时限<br>「审核三个工作日内完成」</div></div>
+        <div class="src"><div class="n">［6］</div><div class="f">售后争议处理办法</div><div class="q">未被本次回答引用<br>相关度 0.58</div></div>
+      </div>
+    </div>
+    <div class="inputbar">
+      <div class="input"><span>输入问题，Enter 发送</span><span class="send">提 交</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 3 ============ -->
+<section class="scr t3">
+  <aside class="side">
+    <div class="logo"><span class="dot"></span><b>知识库问答</b></div>
+    <nav class="nav">
+      <a class="on"><i></i>对话</a>
+      <a><i></i>知识库</a>
+      <a><i></i>解析入库</a>
+      <a><i></i>我的点赞</a>
+      <a><i></i>运行指标</a>
+      <a><i></i>用户管理</a>
+    </nav>
+  </aside>
+  <div class="sess">
+    <div class="sess-h"><span>最近对话</span><span>＋</span></div>
+    <div class="item on"><div class="t">退款审核需要几个工作日？</div><div class="m">8 条 · 2 小时前</div></div>
+    <div class="item"><div class="t">请假需要注意事项</div><div class="m">14 条 · 昨天</div></div>
+    <div class="item"><div class="t">年假怎么算</div><div class="m">6 条 · 2 天前</div></div>
+    <div class="item"><div class="t">保修期限与范围</div><div class="m">11 条 · 3 天前</div></div>
+  </div>
+  <div class="main">
+    <div class="bar">
+      <div class="path">星澜科技 / 制度库 / <b>退款</b></div>
+      <div class="chips"><div class="chip">严格 <b>·</b></div><div class="chip">qwen-max</div><div class="chip">top-k <b>5</b></div></div>
+    </div>
+    <div class="body">
+      <div class="ask">提交退款申请前需要注意什么事项？</div>
+      <div class="ans">
+        <div class="h"><span>ANSWER</span><em>4.3s · 100% cited</em></div>
+        <p>提交退款申请前，建议按以下顺序核对：</p>
+        <p>① 核实订单状态为已签收，确认客户身份与下单人一致；非本人申请须取得书面授权<sup>4</sup>。</p>
+        <p>② 判断退货性质：无理由退货需外包装照片；质量问题需故障视频与检测报告<sup>4</sup>。</p>
+        <div class="foot"><span>refs <b>3</b></span><span>prefill <b>1420ms</b></span><span>out <b>2880ms</b></span></div>
+      </div>
+      <div class="ask">如果退款申请被拒绝，可以再次申请吗？</div>
+      <div class="ans" style="border-color:rgba(255,140,120,.24);background:rgba(255,120,100,.05)">
+        <div class="h"><span style="color:#ff9d8a">NO EVIDENCE</span><em>0.4s</em></div>
+        <p style="color:#a8b6cc">当前知识库中没有找到足以回答该问题的内容，请补充相关文档或调整提问方式。</p>
+        <div class="foot"><span>max_score <b>0.41</b></span><span>threshold <b>0.62</b></span><span>未进入生成</span></div>
+      </div>
+    </div>
+    <div class="inputbar">
+      <div class="input">输入问题，Enter 发送 · Shift+Enter 换行</div>
+      <div class="send">发送</div>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

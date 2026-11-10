@@ -1,0 +1,2 @@
+{"ts":"2026-10-21 10:48:06.950","cmd":"create","ms":76,"input":{"file":"D:\\2026.7.1\\rag实战\\星澜企业知识库问答系统答辩\\星澜企业知识库问答系统答辩.pptx"},"output":{"ok":false,"error":"Error: /localapi/open network error: TypeError: fetch failed"}}
+{"ts":"2026-10-21 10:48:23.643","cmd":"create","ms":811,"input":{"file":"D:\\2026.7.1\\rag实战\\星澜企业知识库问答系统答辩\\星澜企业知识库问答系统答辩.pptx"},"output":{"ok":false,"error":"Error: /localapi/open network error: TypeError: fetch failed"}}

@@ -1,0 +1,77 @@
+/* 设计令牌：纸本档案（Editorial Paper）
+   暖纸底 + 墨色字 + 墨紫点缀。没有圆角、没有投影，只用发丝线分栏。
+   风格靠排版撑起来——衬线正文、字距、页边注——而不是靠颜色和装饰。 */
+
+:root {
+  /* ---- 纸 ---- */
+  --bg: #f1ece0;
+  --bg-elevated: #fbf8f1;
+  --bg-sunken: #e9e2d3;
+  --sheet-edge: rgba(120, 104, 78, 0.06);
+
+  /* ---- 墨 ---- */
+  --ink-1: #1e1a13;
+  --ink-2: #4f4738;
+  --ink-3: #8d8371;
+  --ink-invert: #fbf8f1;
+
+  --line: #ddd3bf;
+  --line-strong: #c6b99f;
+
+  /* ---- 墨紫（把原来的 #4F46E5 压深压灰，才压得住暖纸） ---- */
+  --brand: #4a3f8f;
+  --brand-2: #6a58ae;
+  --brand-soft: #ebe6f4;
+  --brand-ink: #3b3173;
+  --brand-rgb: 74, 63, 143;
+
+  --ok: #3f6b45;
+  --ok-soft: #e5eee0;
+  --warn: #8a5a1e;
+  --warn-soft: #f4e8d3;
+  --danger: #9c3b30;
+  --danger-soft: #f4e1dc;
+
+  /* ---- 纸不圆、不浮 ---- */
+  --r-sm: 0px;
+  --r-md: 2px;
+  --r-lg: 3px;
+  --r-xl: 4px;
+  --r-pill: 2px;
+
+  --shadow-1: none;
+  --shadow-2: none;
+  --shadow-3: 0 14px 40px rgba(60, 48, 28, 0.14);
+  --shadow-brand: none;
+
+  /* ---- 动效：短、克制，只做位移与淡入 ---- */
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-1: 120ms;
+  --dur-2: 200ms;
+  --dur-3: 320ms;
+
+  --font: 'Inter', 'PingFang SC', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+  --serif: 'Songti SC', 'SimSun', 'Noto Serif SC', 'Source Han Serif SC', Georgia, serif;
+  --mono: 'JetBrains Mono', 'SFMono-Regular', Consolas, monospace;
+
+  /* 字距：中文小字加一点，读起来才像印刷品 */
+  --track-wide: 0.18em;
+  --track-mid: 0.08em;
+  --track-tight: 0.01em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-1: 0ms;
+    --dur-2: 0ms;
+    --dur-3: 0ms;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

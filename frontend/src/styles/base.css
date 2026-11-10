@@ -1,0 +1,261 @@
+@import './tokens.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink-1);
+  background-color: var(--bg);
+  /* 极淡的纸纹：两层大半径径向光，让暖底不至于死板 */
+  background-image: radial-gradient(1200px 600px at 8% -10%, rgba(255, 253, 246, 0.9), transparent 62%),
+    radial-gradient(900px 500px at 100% 110%, rgba(196, 182, 152, 0.18), transparent 60%);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+h4,
+p {
+  margin: 0;
+}
+
+/* 标题走衬线，正文与控件走无衬线——印刷品的分工 */
+h1,
+h2,
+h3 {
+  font-family: var(--serif);
+  font-weight: 600;
+  letter-spacing: var(--track-tight);
+}
+
+a {
+  color: var(--brand);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(var(--brand-rgb), 0.28);
+}
+a:hover {
+  border-bottom-color: var(--brand);
+}
+
+button,
+input,
+textarea,
+select {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+::selection {
+  background: var(--brand-soft);
+  color: var(--brand-ink);
+}
+
+/* 细滚动条，避免打断留白 */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+*::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+*::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--ink-3);
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* ---------------- 通用工具类 ---------------- */
+
+.stack {
+  display: flex;
+  flex-direction: column;
+}
+.row {
+  display: flex;
+  align-items: center;
+}
+.gap-1 {
+  gap: 6px;
+}
+.gap-2 {
+  gap: 12px;
+}
+.gap-3 {
+  gap: 18px;
+}
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+.muted {
+  color: var(--ink-3);
+}
+.dim {
+  color: var(--ink-2);
+}
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+.truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 纸面：一张压平的纸，不是一张浮起来的卡 */
+.card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--line);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* 小标签：方角 + 字距，像印章而不是胶囊 */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 20px;
+  padding: 0 7px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: var(--track-mid);
+  background: transparent;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+.badge--brand {
+  border-color: rgba(var(--brand-rgb), 0.32);
+  background: var(--brand-soft);
+  color: var(--brand-ink);
+}
+.badge--ok {
+  border-color: rgba(63, 107, 69, 0.3);
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+.badge--warn {
+  border-color: rgba(138, 90, 30, 0.3);
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+.badge--danger {
+  border-color: rgba(156, 59, 48, 0.3);
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+/* 小字标签：全大写 + 大字距，替代彩色 pill */
+.eyebrow {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: var(--track-wide);
+  color: var(--ink-3);
+  text-transform: uppercase;
+}
+
+/* 章节线：一条发丝线 + 上方小标题 */
+.rule {
+  height: 1px;
+  background: var(--line);
+  border: 0;
+}
+
+/* ---------------- 页面与元素过渡 ---------------- */
+
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity var(--dur-2) var(--ease);
+}
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+
+.page-enter-active {
+  transition: opacity var(--dur-3) var(--ease-out), transform var(--dur-3) var(--ease-out);
+}
+.page-leave-active {
+  transition: opacity var(--dur-1) var(--ease);
+}
+.page-enter-from {
+  opacity: 0;
+  transform: translateY(6px);
+}
+.page-leave-to {
+  opacity: 0;
+}
+
+.list-enter-active {
+  transition: opacity var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-out);
+}
+.list-enter-from {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--bg-sunken);
+  border-radius: 0;
+}
+.skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 253, 246, 0.7), transparent);
+  animation: shimmer 1.6s infinite;
+}
+
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.15;
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
