@@ -16,6 +16,12 @@ from app.models.ingest_job import IngestJob, IngestJobItem  # noqa: F401  注册
 from app.models.kb import Document, DocumentChunk, KnowledgeBase  # noqa: F401  注册元数据
 from app.models.like import AnswerLike  # noqa: F401  注册元数据
 from app.models.metrics import QaEvent  # noqa: F401  注册元数据
+from app.models.parsing import (  # noqa: F401  注册解析产物表
+    DocumentBlockRow,
+    DocumentImageRow,
+    DocumentParseStateRow,
+    DocumentTableRow,
+)
 from app.models.user import KbPermission, Role, User, UserRole  # noqa: F401  注册元数据
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, text

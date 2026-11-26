@@ -1,0 +1,8 @@
+# 本地环境覆盖（仅用于开发/验收，不改变业务配置）
+# 原因：官方 minio 镜像在本机拉取被仓库拒绝（denied），改用本地已有的 elestio/minio。
+# 若你的环境能正常拉取官方镜像，删除本文件即可恢复默认。
+services:
+  minio:
+    image: elestio/minio:latest
+    entrypoint: ["minio"]
+    command: ["server", "/minio_data", "--console-address", ":9001"]

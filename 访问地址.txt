@@ -3,7 +3,7 @@
 ============================================
 
   [Local]           http://localhost:5173
-  [For colleagues]  http://192.168.34.79:5173
+  [For colleagues]  http://192.168.34.66:5173
 
   Backend:  NOT READY (查看 logs\uvicorn.log)
   Frontend: READY

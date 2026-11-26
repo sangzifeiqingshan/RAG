@@ -21,11 +21,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
 
 import httpx  # noqa: E402
-from sqlalchemy import select  # noqa: E402
-
 from app.core.db import open_session  # noqa: E402
 from app.core.security import create_access_token  # noqa: E402
 from app.models.user import User  # noqa: E402
+from sqlalchemy import select  # noqa: E402
 
 # 这些问法刻意避开问答对与语义缓存（否则 200ms 就秒回，压不到检索与生成）。
 # 判断依据：响应 meta 里 context_count > 0 且 retrieval_ms 有值。

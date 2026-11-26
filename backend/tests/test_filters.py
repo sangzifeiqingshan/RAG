@@ -3,7 +3,13 @@
 from __future__ import annotations
 
 import pytest
-from app.services.retrieve.filters import FilterError, QueryFilters, UserContext, build_expr
+from app.services.retrieve.filters import (
+    FilterError,
+    QueryFilters,
+    UserContext,
+    build_doc_version_clause,
+    build_expr,
+)
 
 
 def ctx(**overrides) -> UserContext:
@@ -65,3 +71,36 @@ def test_clauses_joined_with_and() -> None:
     expr = build_expr(ctx())
     assert " and " in expr
     assert " or " not in expr
+
+
+# ---------- 版本过滤（v2） ----------
+
+
+def test_version_filter_is_opt_in() -> None:
+    ctx = UserContext(tenant_id="t1", kb_ids=["kb1"])
+
+    assert "version" not in build_expr(ctx)
+    assert "version == 3" in build_expr(ctx, QueryFilters(version=3))
+
+
+def test_version_filter_rejects_invalid_value() -> None:
+    ctx = UserContext(tenant_id="t1", kb_ids=["kb1"])
+    with pytest.raises(FilterError):
+        build_expr(ctx, QueryFilters(version=0))
+
+
+def test_doc_version_clause_per_document() -> None:
+    clause = build_doc_version_clause({"a": 3, "b": 1})
+
+    assert clause == '(doc_id == "a" and version == 3) or (doc_id == "b" and version == 1)'
+
+
+def test_doc_version_clause_empty_means_no_constraint() -> None:
+    assert build_doc_version_clause({}) == ""
+
+
+def test_doc_version_clause_rejects_bad_input() -> None:
+    with pytest.raises(FilterError):
+        build_doc_version_clause({"a": 0})
+    with pytest.raises(FilterError):
+        build_doc_version_clause({"bad id; drop": 2})

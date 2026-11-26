@@ -30,7 +30,8 @@ services:
     restart: unless-stopped
     command: ["redis-server", "--appendonly", "yes"]
     ports:
-      - "6379:6379"
+      # 6379 被宿主机上其它项目的 milvus-redis 占用；本项目 .env 也指向 6380
+      - "6380:6379"
     volumes:
       - redis_data:/data
     healthcheck:

@@ -22,6 +22,52 @@ SCALAR_INDEX_FIELDS = (
 )
 
 
+
+def build_row(
+    chunk,
+    *,
+    vector: dict,
+    digest: str,
+    kb_id: str,
+    tenant_id: str,
+    dept: str,
+    level: str,
+    version: int,
+    doc_type: str = "",
+    doc_date: str = "",
+    extra: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """构造一条 Milvus 行（纯函数，便于单测）。
+
+    `extra` 通过 dynamic field 写入（block_type / section_path / table_id / image_id /
+    parser_version 等）；不允许覆盖核心字段，避免破坏现有检索。
+    """
+    row: dict[str, Any] = {
+        "chunk_id": chunk.chunk_id,
+        "doc_id": chunk.doc_id,
+        "kb_id": kb_id,
+        "doc_type": doc_type,
+        "doc_date": doc_date,
+        "chunk_type": chunk.chunk_type,
+        "parent_id": chunk.parent_id or "",
+        "text": chunk.text,
+        "page_no": chunk.page_no,
+        "char_start": chunk.char_start,
+        "char_end": chunk.char_end,
+        "tenant_id": tenant_id,
+        "dept": dept,
+        "level": level,
+        "version": version,
+        "content_hash": digest,
+        "dense": vector["dense"],
+        "sparse": vector["sparse"],
+    }
+    for key, value in (extra or {}).items():
+        if key not in row:
+            row[key] = value
+    return row
+
+
 class MilvusIndexer:
     def __init__(self, collection: str | None = None, dim: int | None = None) -> None:
         cfg = get_settings()
@@ -81,6 +127,16 @@ class MilvusIndexer:
             index_params=index_params,
         )
 
+    def flush(self) -> None:
+        """强制刷写，让刚写入的向量立即可检索（Milvus 最终一致性）。
+
+        入库后马上做检索测试/召回验证的场景必须调用，否则是时序抖动。
+        """
+        try:
+            self.client.flush(collection_name=self.collection)
+        except Exception:  # noqa: BLE001 - flush 失败不影响写入结果
+            pass
+
     def upsert_chunks(
         self,
         chunks: list[Chunk],
@@ -93,35 +149,34 @@ class MilvusIndexer:
         content_hashes: list[str],
         doc_type: str = "",
         doc_date: str = "",
+        extras: list[dict[str, Any]] | None = None,
     ) -> int:
         if not chunks:
             return 0
         if not (len(chunks) == len(vectors) == len(content_hashes)):
             raise ValueError("chunks / vectors / content_hashes 长度必须一致")
 
+        if extras is not None and len(extras) != len(chunks):
+            raise ValueError("extras 长度必须与 chunks 一致")
+
         rows: list[dict[str, Any]] = []
-        for chunk, vector, digest in zip(chunks, vectors, content_hashes, strict=True):
+        for index, (chunk, vector, digest) in enumerate(
+            zip(chunks, vectors, content_hashes, strict=True)
+        ):
             rows.append(
-                {
-                    "chunk_id": chunk.chunk_id,
-                    "doc_id": chunk.doc_id,
-                    "kb_id": kb_id,
-                    "doc_type": doc_type,
-                    "doc_date": doc_date,
-                    "chunk_type": chunk.chunk_type,
-                    "parent_id": chunk.parent_id or "",
-                    "text": chunk.text,
-                    "page_no": chunk.page_no,
-                    "char_start": chunk.char_start,
-                    "char_end": chunk.char_end,
-                    "tenant_id": tenant_id,
-                    "dept": dept,
-                    "level": level,
-                    "version": version,
-                    "content_hash": digest,
-                    "dense": vector["dense"],
-                    "sparse": vector["sparse"],
-                }
+                build_row(
+                    chunk,
+                    vector=vector,
+                    digest=digest,
+                    kb_id=kb_id,
+                    tenant_id=tenant_id,
+                    dept=dept,
+                    level=level,
+                    version=version,
+                    doc_type=doc_type,
+                    doc_date=doc_date,
+                    extra=None if extras is None else extras[index],
+                )
             )
 
         self.client.upsert(collection_name=self.collection, data=rows)

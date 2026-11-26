@@ -27,6 +27,7 @@ from app.services.generate.llm import friendly_error, stream_chat
 from app.services.generate.prompt import REFUSE_TEXT, build_messages, is_refusal
 from app.services.generate.rewrite import rewrite
 from app.services.generate.router import CHITCHAT_REPLY, route
+from app.services.ingest.persist import active_versions_for_kbs
 from app.services.retrieve.filters import QueryFilters, UserContext
 from app.services.retrieve.pipeline import retrieve_multi_hop
 
@@ -267,7 +268,9 @@ def chat_stream(payload: ChatRequest, user: CurrentUser, db: DbSession) -> Strea
             _save_message(session_id, "user", payload.query)
 
         # ① 语义缓存短路：相似历史问题直接复用回答，零 LLM 调用
-        cache_hit = qa_cache.lookup(payload.query, payload.kb_ids)
+        doc_versions = active_versions_for_kbs(db, payload.kb_ids)
+        version_signature = qa_cache.version_signature(doc_versions)
+        cache_hit = qa_cache.lookup(payload.query, payload.kb_ids, version_signature)
         if cache_hit is not None and not payload.skip_cache:
             answer = cache_hit.answer
             message_id = (
@@ -348,6 +351,10 @@ def chat_stream(payload: ChatRequest, user: CurrentUser, db: DbSession) -> Strea
         filters = (
             QueryFilters(**payload.filters.model_dump()) if payload.filters is not None else None
         )
+        filters = filters or QueryFilters()
+        # P1：默认只检索各文档的 active_version（legacy 文档按 version=1 兜底）；
+        # doc_versions / version_signature 已在缓存短路前计算。
+        filters.doc_versions = doc_versions
         ctx = _user_context(user, payload.kb_ids)
         result = retrieve_multi_hop(standalone, ctx, filters, mode=payload.retrieval_mode)
 
@@ -409,6 +416,7 @@ def chat_stream(payload: ChatRequest, user: CurrentUser, db: DbSession) -> Strea
                 refused=True,
                 refused_by="retrieval",
                 unsourced=True,
+                answerability=result.answerability,
             )
             yield _sse(
                 "done",
@@ -493,7 +501,7 @@ def chat_stream(payload: ChatRequest, user: CurrentUser, db: DbSession) -> Strea
         # 把本轮问答写入语义缓存，后续相似问题直接复用（仅在正常回答时缓存，
         # 拒答/空答案不入缓存，避免缓存住无效回答）
         if report.answer and not is_refusal(report.answer) and not payload.skip_cache:
-            qa_cache.store(payload.query, report.answer, payload.kb_ids)
+            qa_cache.store(payload.query, report.answer, payload.kb_ids, version_signature)
 
         message_id = (
             _save_message(
@@ -525,6 +533,11 @@ def chat_stream(payload: ChatRequest, user: CurrentUser, db: DbSession) -> Strea
             refused=is_refusal(report.answer),
             refused_by="generator" if is_refusal(report.answer) else "",
             unsourced=report.unsourced,
+            # P4 监控扩展：token 为字符估算（流式响应无 usage）；answerability 来自检索层分类
+            token_count=len(report.answer) // 2,
+            citation_count=len(report.citations),
+            answerability=result.answerability,
+            hop_rounds=len(result.hop_trace),
         )
         yield _sse("citation", {"items": items})
         yield _sse(

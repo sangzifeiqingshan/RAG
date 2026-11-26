@@ -12,16 +12,22 @@ const emit = defineEmits(['update:modelValue', 'update:captchaId'])
 
 const image = ref('')
 const loading = ref(false)
+const failed = ref(false)
 
 async function refresh() {
   loading.value = true
+  failed.value = false
   try {
     const data = await api.get('/auth/captcha')
     image.value = data.image
     emit('update:captchaId', data.captcha_id)
     emit('update:modelValue', '')
   } catch {
+    // 后端不可用（中间件没起 / 服务没就绪）时不要停在「加载中」，
+    // 明确提示可点击重试，避免用户以为是页面卡住。
     image.value = ''
+    failed.value = true
+    emit('update:captchaId', '')
   } finally {
     loading.value = false
   }
@@ -50,7 +56,9 @@ defineExpose({ refresh })
       @click="refresh"
     >
       <img v-if="image" :src="image" alt="图形验证码" />
-      <span v-else class="captcha__hint">加载中</span>
+      <span v-else class="captcha__hint" :class="{ 'is-failed': failed }">
+        {{ failed ? '点击重试' : '加载中' }}
+      </span>
     </button>
   </div>
 </template>
@@ -89,5 +97,8 @@ defineExpose({ refresh })
   font-size: 11px;
   letter-spacing: var(--track-mid);
   color: var(--ink-3);
+}
+.captcha__hint.is-failed {
+  color: var(--danger, #b4472f);
 }
 </style>

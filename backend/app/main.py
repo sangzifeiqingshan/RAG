@@ -8,7 +8,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.v1 import auth, chat, kb, likes, metrics, sessions, users
+from app.api.v1 import auth, chat, kb, likes, metrics, sessions, structure, users
 from app.core.logging import get_logger, setup_logging
 from app.core.settings import get_settings
 from app.schemas.task_spec import SpecValidationError
@@ -111,6 +111,7 @@ def create_app() -> FastAPI:
     application.include_router(chat.router)
     application.include_router(metrics.router)
     application.include_router(users.router)
+    application.include_router(structure.router)
 
     return application
 

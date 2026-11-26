@@ -47,6 +47,12 @@ const routes = [
     meta: { auth: true, title: '知识库预览' }
   },
   {
+    path: '/kb/:kbId/documents/:docId/structure',
+    name: 'doc-structure',
+    component: () => import('@/views/DocStructureView.vue'),
+    meta: { auth: true, title: '文档结构' }
+  },
+  {
     path: '/likes',
     name: 'likes',
     component: () => import('@/views/LikesView.vue'),

@@ -9,6 +9,9 @@ import re
 from dataclasses import dataclass, field
 
 _SAFE_TOKEN = re.compile(r"^[A-Za-z0-9_\-\u4e00-\u9fff]{1,64}$")
+
+# 版本过滤最多覆盖的文档数：Milvus expr 过长会有性能与解析风险
+MAX_VERSION_DOCS = 500
 _SAFE_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
@@ -30,6 +33,12 @@ class QueryFilters:
     doc_type: list[str] | None = None
     date_from: str | None = None
     date_to: str | None = None
+    # 仅在"确定只看某一版"时使用（如新旧解析对照）。日常检索不应传：
+    # 不同文档的 active_version 可能不同，全局 version == N 会漏掉其他文档。
+    version: int | None = None
+    # P1：按文档各自的 active_version 过滤（key=doc_id）。由调用方从
+    # document_parse_state 组装； legacy 文档（无状态行）按 version=1 兜底。
+    doc_versions: dict[str, int] | None = None
 
 
 def _quote(value: str, pattern: re.Pattern[str] = _SAFE_TOKEN) -> str:
@@ -73,5 +82,38 @@ def build_expr(ctx: UserContext, filters: QueryFilters | None = None) -> str:
             clauses.append(f"doc_date >= {_quote(filters.date_from, _SAFE_DATE)}")
         if filters.date_to:
             clauses.append(f"doc_date <= {_quote(filters.date_to, _SAFE_DATE)}")
+        if filters.version is not None:
+            if filters.version < 1:
+                raise FilterError(f"非法版本号：{filters.version}")
+            clauses.append(f"version == {int(filters.version)}")
+        if filters.doc_versions:
+            if len(filters.doc_versions) > MAX_VERSION_DOCS:
+                raise FilterError(
+                    f"版本过滤文档数超过上限 {MAX_VERSION_DOCS}，请缩小知识库范围"
+                )
+            clause = build_doc_version_clause(filters.doc_versions)
+            if clause:
+                clauses.append(f"({clause})")
 
     return " and ".join(clauses)
+
+
+def build_doc_version_clause(doc_versions: dict[str, int]) -> str:
+    """多文档"各取自己的 active_version"的过滤片段。
+
+    为什么需要它：`version == N` 是全局的，而不同文档的 active_version 可能不同
+    （有的解析到 v3，有的还是 v1）。必须按 doc_id 分别约束：
+
+        (doc_id == "a" and version == 3) or (doc_id == "b" and version == 1)
+
+    空映射返回空串（表示不加版本约束）。
+    """
+    if not doc_versions:
+        return ""
+
+    parts: list[str] = []
+    for doc_id, version in sorted(doc_versions.items()):
+        if version < 1:
+            raise FilterError(f"非法版本号：{doc_id}={version}")
+        parts.append(f"(doc_id == {_quote(doc_id)} and version == {int(version)})")
+    return " or ".join(parts)

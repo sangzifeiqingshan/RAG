@@ -34,15 +34,29 @@ class CacheHit:
     score: float
 
 
-def _key(kb_ids: list[str]) -> str:
-    return _CACHE_KEY_PREFIX + ",".join(sorted(kb_ids))
+def _key(kb_ids: list[str], version_signature: str = "") -> str:
+    base = ",".join(sorted(kb_ids))
+    return f"{_CACHE_KEY_PREFIX}{base}" + (f"@{version_signature}" if version_signature else "")
 
 
-def _entries(kb_ids: list[str]) -> list[dict]:
+def version_signature(doc_versions: dict[str, int] | None) -> str:
+    """把 {doc_id: active_version} 压成稳定签名，用于隔离不同版本的缓存答案。
+
+    空/None 返回空串（无版本维度的调用方行为不变）。
+    """
+    if not doc_versions:
+        return ""
+    import hashlib
+
+    payload = ";".join(f"{doc}={ver}" for doc, ver in sorted(doc_versions.items()))
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:16]
+
+
+def _entries(kb_ids: list[str], version_signature: str = "") -> list[dict]:
     """读取缓存条目（新→旧），空或异常返回 []。"""
     try:
         redis = get_redis()
-        raw = redis.get(_key(kb_ids))
+        raw = redis.get(_key(kb_ids, version_signature))
         if not raw:
             return []
         return json.loads(raw)
@@ -50,7 +64,9 @@ def _entries(kb_ids: list[str]) -> list[dict]:
         return []
 
 
-def lookup(query: str, kb_ids: list[str]) -> CacheHit | None:
+def lookup(
+    query: str, kb_ids: list[str], version_signature: str = ""
+) -> CacheHit | None:
     """语义查找：query 与缓存问题相似度超过阈值则命中。"""
     cfg = get_settings()
     threshold = cfg.spec.faq.cache_similarity_threshold
@@ -59,7 +75,7 @@ def lookup(query: str, kb_ids: list[str]) -> CacheHit | None:
     if not text or not kb_ids:
         return None
 
-    entries = _entries(kb_ids)
+    entries = _entries(kb_ids, version_signature)
     if not entries:
         return None
 
@@ -84,7 +100,9 @@ def lookup(query: str, kb_ids: list[str]) -> CacheHit | None:
         return None
 
 
-def store(query: str, answer: str, kb_ids: list[str]) -> None:
+def store(
+    query: str, answer: str, kb_ids: list[str], version_signature: str = ""
+) -> None:
     """写入一条 (query, answer, vector) 到缓存，超出 MAX_ENTRIES 截断。"""
     text = query.strip()
     if not text or not answer or not kb_ids:
@@ -96,10 +114,18 @@ def store(query: str, answer: str, kb_ids: list[str]) -> None:
         return
 
     entry = {"question": text, "answer": answer, "vector": vector}
-    entries = [entry] + [e for e in _entries(kb_ids) if e.get("question") != text]
+    entries = [entry] + [e for e in _entries(kb_ids, version_signature) if e.get("question") != text]
     entries = entries[:MAX_ENTRIES]
 
     try:
-        get_redis().setex(_key(kb_ids), TTL_SECONDS, json.dumps(entries, ensure_ascii=False))
+        get_redis().setex(_key(kb_ids, version_signature), TTL_SECONDS, json.dumps(entries, ensure_ascii=False))
     except Exception:  # noqa: BLE001 - 写缓存失败静默
         return
+
+
+def drop(kb_ids: list[str], version_signature: str = "") -> bool:
+    """清空某知识库（+可选版本签名）的缓存；删除文档 / 重解析时调用。"""
+    try:
+        return bool(get_redis().delete(_key(kb_ids, version_signature)))
+    except Exception:  # noqa: BLE001
+        return False

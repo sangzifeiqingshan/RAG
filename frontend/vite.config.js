@@ -12,7 +12,7 @@ export default defineConfig({
     port: 5173,
     proxy: {
       // 前端只认 /api，后端同源转发，避免开发期跨域与 CORS 配置漂移
-      '/api': { target: 'http://127.0.0.1:8000', changeOrigin: true }
+      '/api': { target: 'http://127.0.0.1:8002', changeOrigin: true }
     }
   }
 })

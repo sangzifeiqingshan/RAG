@@ -36,3 +36,4 @@ dist/
 shots/
 .playwright-cli/
 playwright-cli.json
+.env.bak*

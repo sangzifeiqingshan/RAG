@@ -2,11 +2,10 @@
 
 from __future__ import annotations
 
+from app.models.user import Role, User
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.orm import sessionmaker
-
-from app.models.user import Role, User
 from tests.test_auth import login, register
 
 PASSWORD = "Passw0rd123"

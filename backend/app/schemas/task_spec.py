@@ -264,6 +264,20 @@ class EvalMetrics(_StrictModel):
     )
 
 
+class ParsingConfig(_StrictModel):
+    """文档解析 v2 开关。默认全关，保证升级期间行为与旧版一致。"""
+
+    engine: Literal["legacy", "layout"] = "legacy"
+    image_root: str = "data/images"
+    ir_root: str = "data/ir"
+    vision_enabled: bool = False
+    ocr_enabled: bool = False
+    max_vision_calls: int = Field(default=20, ge=0, le=200)
+    ir_max_bytes: int = Field(default=20 * 1024 * 1024, ge=1024)
+    keep_old_versions: bool = True
+
+
+
 class TaskSpec(_StrictModel):
     """一次问答任务的完整行为描述，由 YAML 文件加载。"""
 
@@ -279,6 +293,7 @@ class TaskSpec(_StrictModel):
     access_control: AccessControl = Field(default_factory=AccessControl)
     faq: FaqConfig = Field(default_factory=FaqConfig)
     eval_metrics: EvalMetrics = Field(default_factory=EvalMetrics)
+    parsing: ParsingConfig = Field(default_factory=ParsingConfig)
 
     @field_validator("task_id")
     @classmethod

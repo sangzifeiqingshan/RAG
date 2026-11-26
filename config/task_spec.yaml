@@ -94,3 +94,14 @@ eval_metrics:
     refusal_rate: 0.15            # 域内误拒率，越低越好
     negative_refusal_rate: 0.90   # 负例正确拒答率，越高越好
     p95_latency: 8.0              # 秒
+
+# ===== 文档解析 v2（默认关闭，保证升级期间行为不变）=====
+parsing:
+  engine: legacy              # legacy | layout（切成 layout 前先跑通接线与回归）
+  image_root: "data/images"   # 图片内容寻址存储根目录
+  ir_root: "data/ir"          # Document IR 落盘根目录
+  vision_enabled: false       # 是否对非装饰图调用视觉模型
+  ocr_enabled: false          # 是否对扫描页启用 OCR
+  max_vision_calls: 20        # 单文档视觉调用上限（成本闸）
+  ir_max_bytes: 20971520      # 单份 IR 上限 20MB
+  keep_old_versions: true     # 切换后保留旧版本向量（供对照/回滚）；false 则立即清理

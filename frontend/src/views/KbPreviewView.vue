@@ -132,6 +132,18 @@ onMounted(async () => {
           <span v-if="doc" class="badge badge--brand tnum">
             切块 {{ doc.chunk_size }} / 重叠 {{ doc.chunk_overlap }}
           </span>
+          <AppButton
+            size="sm"
+            variant="ghost"
+            @click="
+              router.push({
+                name: 'doc-structure',
+                params: { kbId: route.params.kbId, docId: route.params.docId }
+              })
+            "
+          >
+            查看结构
+          </AppButton>
         </div>
       </header>
 

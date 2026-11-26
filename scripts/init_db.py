@@ -22,6 +22,12 @@ from app.models.ingest_job import IngestJob, IngestJobItem  # noqa: E402,F401  �
 from app.models.kb import Document, DocumentChunk, KnowledgeBase  # noqa: E402,F401  注册元数据
 from app.models.like import AnswerLike  # noqa: E402,F401  注册元数据
 from app.models.metrics import QaEvent  # noqa: E402,F401  注册元数据
+from app.models.parsing import (  # noqa: E402,F401  注册解析产物表
+    DocumentBlockRow,
+    DocumentImageRow,
+    DocumentParseStateRow,
+    DocumentTableRow,
+)
 from app.models.user import Role  # noqa: E402
 from sqlalchemy import select  # noqa: E402
 

@@ -43,6 +43,10 @@ def record(
     refused: bool = False,
     refused_by: str = "",
     unsourced: bool = False,
+    token_count: int = 0,
+    citation_count: int = 0,
+    answerability: str = "",
+    hop_rounds: int = 0,
 ) -> None:
     """记录一次问答事件。任何异常都只记日志，不向上抛。"""
     try:
@@ -64,6 +68,10 @@ def record(
                     refused=bool(refused),
                     refused_by=refused_by or "",
                     unsourced=bool(unsourced),
+                    token_count=max(0, int(token_count)),
+                    citation_count=max(0, int(citation_count)),
+                    answerability=(answerability or "")[:16],
+                    hop_rounds=max(0, int(hop_rounds)),
                 )
             )
             db.commit()

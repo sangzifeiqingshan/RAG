@@ -35,6 +35,10 @@ class RetrievalResult:
     refused: bool = False
     refuse_reason: str = ""
     elapsed_ms: int = 0
+    # P2 可回答性分类：no_evidence / weak_evidence / ok（规则见 answer_eval）
+    answerability: str = ""
+    # P3 多跳逐轮追踪：[{round, query, added, merged_chars}]
+    hop_trace: list[dict] = field(default_factory=list)
 
 
 def _dedupe_candidates(fused: list[FusedHit], pools: dict[str, RecallHit]) -> list[RecallHit]:
@@ -90,6 +94,11 @@ def retrieve(
     filters: QueryFilters | None = None,
     recall: HybridRecall | None = None,
     mode: str | None = None,
+    *,
+    channels: list[str] | None = None,
+    rrf_k: int | None = None,
+    channel_weights: dict[str, float] | None = None,
+    rerank_top_n: int | None = None,
 ) -> RetrievalResult:
     spec = get_settings().spec
     cfg = spec.retriever
@@ -98,10 +107,14 @@ def retrieve(
     expr = build_expr(ctx, filters)
     warmup_tokenizer()
 
-    # 检索模式由请求覆盖（知识库解析页可按文档选择稠密或混合），缺省取任务规格
+    # 检索模式由请求覆盖（知识库解析页可按文档选择稠密或混合），缺省取任务规格。
+    # P1 实验：channels 显式指定启用哪些召回通道（消融实验用，默认 None=按 mode）。
     effective_mode = mode or cfg.mode
-    use_sparse = effective_mode != "dense" and spec.embedding_model.sparse.enabled
-    use_bm25 = effective_mode != "dense"
+    requested = channels or (
+        ["dense"] if effective_mode == "dense" else ["dense", "sparse", "bm25"]
+    )
+    use_sparse = "sparse" in requested and spec.embedding_model.sparse.enabled
+    use_bm25 = "bm25" in requested
 
     own_recall = recall is None
     recaller = recall or HybridRecall()
@@ -111,13 +124,14 @@ def retrieve(
 
     try:
         vector = embed_query(query)
-        try:
-            dense_hits = recaller.dense_search(vector["dense"], expr, cfg.top_k.dense)
-            for hit in dense_hits:
-                pools.setdefault(hit.chunk_id, hit)
-            ranked["dense"] = [hit.chunk_id for hit in dense_hits]
-        except Exception:  # noqa: BLE001
-            degraded.append("dense")
+        if "dense" in requested:
+            try:
+                dense_hits = recaller.dense_search(vector["dense"], expr, cfg.top_k.dense)
+                for hit in dense_hits:
+                    pools.setdefault(hit.chunk_id, hit)
+                ranked["dense"] = [hit.chunk_id for hit in dense_hits]
+            except Exception:  # noqa: BLE001
+                degraded.append("dense")
 
         if use_sparse:
             try:
@@ -145,18 +159,21 @@ def retrieve(
         "sparse": cfg.weights.sparse,
         "bm25": cfg.weights.bm25,
     }
-    fused = rrf_fuse(ranked, weights=weights, k=cfg.rrf_k)
+    if channel_weights:
+        weights = {**weights, **channel_weights}
+    fused = rrf_fuse(ranked, weights=weights, k=rrf_k or cfg.rrf_k)
 
     if not fused:
         return RetrievalResult(
             degraded=degraded,
             refused=True,
             refuse_reason="知识库中没有检索到相关内容",
+            answerability="no_evidence",
             elapsed_ms=int((time.perf_counter() - started) * 1000),
         )
 
     candidates = _dedupe_candidates(fused[: cfg.top_k.fused], pools)
-    reranked = rerank(query, candidates, top_n=spec.reranker.top_n)
+    reranked = rerank(query, candidates, top_n=rerank_top_n or spec.reranker.top_n)
     top1 = reranked[0].score if reranked else 0.0
 
     # 检索层只做"空召回保护"：拦住与语料完全无关的问题。
@@ -169,6 +186,7 @@ def retrieve(
             degraded=degraded,
             refused=True,
             refuse_reason="知识库中没有检索到相关内容",
+            answerability="no_evidence",
             elapsed_ms=int((time.perf_counter() - started) * 1000),
         )
 
@@ -212,11 +230,22 @@ def retrieve(
             )
         )
 
+    final_contexts = cap_by_score(dedupe_contexts(contexts), cfg.top_k.final)
+
+    # P2 可回答性分类（规则）：no_evidence / weak_evidence / ok
+    if not final_contexts:
+        answerability = "no_evidence"
+    elif len(final_contexts) < 2 or top1 < 0.15:
+        answerability = "weak_evidence"
+    else:
+        answerability = "ok"
+
     return RetrievalResult(
-        contexts=cap_by_score(dedupe_contexts(contexts), cfg.top_k.final),
+        contexts=final_contexts,
         fused_count=len(fused),
         rerank_top1=top1,
         degraded=degraded,
+        answerability=answerability,
         elapsed_ms=int((time.perf_counter() - started) * 1000),
     )
 
@@ -226,40 +255,76 @@ def retrieve_multi_hop(
     ctx: UserContext,
     filters: QueryFilters | None = None,
     mode: str | None = None,
+    *,
+    max_rounds: int | None = None,
+    char_budget: int | None = None,
 ) -> RetrievalResult:
-    """多跳检索：首轮检索后，按需对子查询二次检索并合并上下文。
+    """多跳检索（P3 护栏版）。
 
-    规格书 2.3：`plan_hop2` 判定是否需二次检索（0–2 条子查询）；二次检索
-    全空则终止多跳，回退首轮结果。合并后按 parent_id 去重，保留首轮证据的
-    编号稳定（首轮在前）。
+    护栏：
+    - `max_rounds`：额外检索轮数上限（None=1，保持现行为）；
+    - `char_budget`：合并证据的字符预算，超限即停止追加；
+    - **循环检测**：已执行过的子查询（规范化后）不再执行；
+    - **逐轮追踪**：`result.hop_trace` 记录每轮子查询与新增上下文数。
     """
     first = retrieve(query, ctx, filters, mode=mode)
     if first.refused or not first.contexts:
         return first
 
-    try:
-        from app.services.generate.hop import plan_hop2
-
-        sub_queries = plan_hop2(query, first.contexts)
-    except Exception:  # noqa: BLE001 - 判定失败降级为不多跳
-        sub_queries = []
-
-    if not sub_queries:
-        return first
-
+    rounds_left = max_rounds if max_rounds is not None else 1
     seen = {item.parent_id for item in first.contexts}
-    merged: list[Context] = list(first.contexts)
-    for sub in sub_queries:
-        extra = retrieve(sub, ctx, filters, mode=mode)
-        for item in extra.contexts:
-            if item.parent_id not in seen:
-                seen.add(item.parent_id)
-                merged.append(item)
+    merged = list(first.contexts)
+    executed: set[str] = set()
+    trace: list[dict] = []
 
-    # 合并后可能到 12 段、上万 token，而最终只会用 final 条（预算还会再截一次）。
-    # 先按文本去重、再按分数收敛到 final，避免把注定被丢掉的内容送进压缩环节。
+    while rounds_left > 0:
+        rounds_left -= 1
+        try:
+            from app.services.generate.hop import plan_hop2
+
+            sub_queries = plan_hop2(query, merged)
+        except Exception:  # noqa: BLE001 - 判定失败降级为不多跳
+            sub_queries = []
+
+        # 循环检测：跳过已执行过的子查询
+        new_subs = []
+        for sub in sub_queries:
+            key = "".join(sub.split()).lower()
+            if key and key not in executed:
+                executed.add(key)
+                new_subs.append(sub)
+        if not new_subs:
+            break
+
+        added = 0
+        for sub in new_subs:
+            extra = retrieve(sub, ctx, filters, mode=mode)
+            for item in extra.contexts:
+                if item.parent_id not in seen:
+                    seen.add(item.parent_id)
+                    merged.append(item)
+                    added += 1
+        trace.append(
+            {
+                "round": len(trace) + 1,
+                "sub_queries": new_subs,
+                "added": added,
+                "merged_chars": sum(len(item.text) for item in merged),
+            }
+        )
+
+        # Token 预算：合并证据超限即停止
+        if char_budget is not None:
+            merged_chars = sum(len(item.text) for item in merged)
+            if merged_chars > char_budget:
+                trace.append({"round": "budget_stop", "merged_chars": merged_chars})
+                break
+
     merged = dedupe_contexts(merged)
     merged = cap_by_score(merged, get_settings().spec.retriever.top_k.final)
 
     first.contexts = merged
+    first.hop_trace = trace
     return first
+
+
